@@ -1,0 +1,49 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyVPCDefaultSecurityGroupIngress",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:AuthorizeSecurityGroupEgress"
+      ],
+      "Resource": "arn:aws:ec2:*:*:security-group/*",
+      "Condition": {
+        "StringEquals": {
+          "ec2:ResourceTag/aws:cloudformation:logical-id": "default"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyDirectInternetGateway",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:AttachInternetGateway",
+        "ec2:CreateInternetGateway"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyVPCModifyDNS",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:ModifyVpcAttribute"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyUnencryptedRDSInstances",
+      "Effect": "Deny",
+      "Action": "rds:CreateDBInstance",
+      "Resource": "*",
+      "Condition": {
+        "Bool": {
+          "rds:StorageEncrypted": "false"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyUnencryptedRDSClusters",
+      "Effect": "Deny",
+      "Action": "rds:CreateDBCluster",
+      "Resource": "*",
+      "Condition": {
+        "Bool": {
+          "rds:StorageEncrypted": "false"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyPublicRDSInstances",
+      "Effect": "Deny",
+      "Action": "rds:CreateDBInstance",
+      "Resource": "*",
+      "Condition": {
+        "Bool": {
+          "rds:PubliclyAccessible": "true"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyPublicRDSSnapshots",
+      "Effect": "Deny",
+      "Action": [
+        "rds:ModifyDBSnapshotAttribute",
+        "rds:ModifyDBClusterSnapshotAttribute"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "rds:DatabaseEngine": ["*"]
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    }
+  ]
+}

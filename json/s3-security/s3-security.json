@@ -1,0 +1,48 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyS3PublicAccessBlockChange",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutBucketPublicAccessBlock",
+        "s3:PutAccountPublicAccessBlock"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyS3InsecureTransport",
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": "*",
+      "Condition": {
+        "Bool": {
+          "aws:SecureTransport": "false"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyS3ObjectLockChange",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutBucketObjectLockConfiguration"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    }
+  ]
+}

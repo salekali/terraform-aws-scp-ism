@@ -1,0 +1,55 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyMissingClassificationTag",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:RunInstances",
+        "ec2:CreateVolume",
+        "s3:CreateBucket",
+        "rds:CreateDBInstance",
+        "rds:CreateDBCluster",
+        "lambda:CreateFunction",
+        "ecs:CreateCluster",
+        "eks:CreateCluster"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "Null": {
+          "aws:RequestTag/Classification": "true"
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyInvalidClassificationTag",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:RunInstances",
+        "ec2:CreateVolume",
+        "s3:CreateBucket",
+        "rds:CreateDBInstance",
+        "rds:CreateDBCluster",
+        "lambda:CreateFunction",
+        "ecs:CreateCluster",
+        "eks:CreateCluster"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringNotEquals": {
+          "aws:RequestTag/Classification": [
+            "OFFICIAL",
+            "OFFICIAL:Sensitive",
+            "PROTECTED"
+          ]
+        },
+        "ArnNotLike": {
+          "aws:PrincipalARN": "${BREAK_GLASS_ROLE_ARNS}"
+        }
+      }
+    }
+  ]
+}
